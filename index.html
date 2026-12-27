@@ -1,10 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#060d18">
-<title>SAM – Home System</title>
+<meta name="theme-color" content="#030914">
+<title>SAM HOME SYSTEM</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -13,11 +14,12 @@ body {
 margin: 0;
 min-height: 100vh;
 padding: 28px;
-color: #dff7ff;
+color: #e2fbff;
 font-family: Arial, sans-serif;
 background:
-radial-gradient(ellipse at 50% 0%, #16334b 0%, transparent 55%),
-linear-gradient(145deg, #050a12, #0b1725 60%, #050a12);
+radial-gradient(ellipse at 50% 0%, #123d5c 0%, transparent 58%),
+radial-gradient(ellipse at 50% 100%, #06283a 0%, transparent 55%),
+linear-gradient(145deg, #020711, #091827 60%, #020711);
 }
 
 .dashboard {
@@ -27,10 +29,11 @@ margin: auto;
 
 .header {
 text-align: center;
-color: #55d9ff;
-letter-spacing: 9px;
-font-size: 17px;
-text-shadow: 0 0 18px #25bfff;
+color: #65eaff;
+letter-spacing: 5px;
+font-size: 19px;
+font-weight: 500;
+text-shadow: 0 0 7px #00d9ff, 0 0 18px #00bfff, 0 0 35px #007bff;
 margin: 12px 0 35px;
 }
 
@@ -41,49 +44,56 @@ gap: 22px;
 }
 
 .panel {
-background: linear-gradient(145deg, #10243a, #091522);
-border: 1px solid #245675;
+background: linear-gradient(145deg, #10283e, #071522);
+border: 1px solid #167ca5;
 border-radius: 20px;
 padding: 28px;
-box-shadow: 0 0 28px #009dff12,
-inset 0 0 25px #1a9bd00a;
+box-shadow:
+0 0 12px #00bfff22,
+0 0 30px #009dff18,
+inset 0 0 25px #00c8ff0d;
 }
 
 .section-title {
-color: #5bd8ff;
+color: #64e7ff;
 font-size: 13px;
 letter-spacing: 4px;
 margin-bottom: 25px;
-text-shadow: 0 0 12px #00aaff66;
+text-shadow: 0 0 8px #00cfff, 0 0 18px #008cff88;
 }
 
 .clock {
-color: #8ce8ff;
+color: #b4f5ff;
 font-size: clamp(65px, 11vw, 112px);
 font-weight: 200;
 letter-spacing: 2px;
-text-shadow: 0 0 25px #00aeff77;
+text-shadow:
+0 0 8px #00dfff,
+0 0 22px #00bfff,
+0 0 45px #0077ff99;
 }
 
 .date {
-color: #b2d8e9;
+color: #c3edfa;
 font-size: 19px;
 margin-top: 12px;
 text-transform: capitalize;
+text-shadow: 0 0 10px #00bfff44;
 }
 
 .status {
 margin-top: 30px;
-color: #54849f;
+color: #59dfff;
 font-size: 11px;
 letter-spacing: 3px;
+text-shadow: 0 0 10px #00cfff;
 }
 
 .calendar-empty {
-border-top: 1px solid #24506b;
+border-top: 1px solid #167ca5;
 margin-top: 20px;
 padding-top: 25px;
-color: #9abed0;
+color: #b3dbea;
 line-height: 1.7;
 font-size: 14px;
 }
@@ -91,6 +101,8 @@ font-size: 14px;
 .calendar-icon {
 font-size: 34px;
 margin-bottom: 12px;
+color: #62eaff;
+text-shadow: 0 0 12px #00cfff, 0 0 25px #008cff;
 }
 
 .weather {
@@ -106,9 +118,10 @@ flex-wrap: wrap;
 }
 
 .location {
-color: #8acbe5;
+color: #73e5ff;
 font-size: 13px;
 letter-spacing: 4px;
+text-shadow: 0 0 10px #00cfff88;
 }
 
 .weather-main {
@@ -119,18 +132,18 @@ gap: 18px;
 
 .weather-icon {
 font-size: 58px;
-filter: drop-shadow(0 0 12px #4fcaff66);
+filter: drop-shadow(0 0 12px #4fcaff99);
 }
 
 .temperature {
-color: #c7f5ff;
+color: #c7f8ff;
 font-size: 58px;
 font-weight: 200;
-text-shadow: 0 0 20px #00aaff66;
+text-shadow: 0 0 10px #00dfff, 0 0 25px #00aaff;
 }
 
 .description {
-color: #a4c7d9;
+color: #b4dce9;
 font-size: 15px;
 }
 
@@ -138,25 +151,27 @@ font-size: 15px;
 display: flex;
 gap: 35px;
 flex-wrap: wrap;
-color: #6f9bb4;
+color: #82b8d0;
 font-size: 11px;
 letter-spacing: 2px;
 }
 
 .details strong {
 display: block;
-color: #c8efff;
+color: #d3f8ff;
 font-size: 19px;
 letter-spacing: 0;
 margin-top: 9px;
+text-shadow: 0 0 10px #00bfff88;
 }
 
 .footer {
 text-align: center;
-color: #41647c;
+color: #5ba3c1;
 font-size: 11px;
 letter-spacing: 5px;
 margin-top: 30px;
+text-shadow: 0 0 12px #00aaff66;
 }
 
 #error {
@@ -169,7 +184,7 @@ margin-top: 15px;
 body { padding: 15px; }
 .top { grid-template-columns: 1fr; }
 .panel { padding: 23px; }
-.header { margin-bottom: 25px; }
+.header { margin-bottom: 25px; font-size: 16px; letter-spacing: 3px; }
 .weather-content { align-items: flex-start; }
 .details { gap: 20px; }
 }
@@ -179,7 +194,7 @@ body { padding: 15px; }
 <body>
 <div class="dashboard">
 
-<div class="header">S A M &nbsp; · &nbsp; HOME SYSTEM</div>
+<div class="header">SAM HOME SYSTEM · ÜDVÖZLÖM</div>
 
 <div class="top">
 
@@ -191,10 +206,10 @@ body { padding: 15px; }
 </section>
 
 <section class="panel">
-<div class="section-title">MUNKAHELYI NAPTÁR</div>
+<div class="section-title">NAPTÁR</div>
 <div class="calendar-empty">
 <div class="calendar-icon">▦</div>
-<div style="color:#65d9ff; margin-bottom:8px;">
+<div style="color:#65eaff; margin-bottom:8px; text-shadow:0 0 10px #00cfff;">
 NAPTÁRKAPCSOLAT
 </div>
 A naptár biztonságos csatlakoztatása még hátravan.
