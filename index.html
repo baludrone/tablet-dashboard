@@ -1044,7 +1044,20 @@ wakeDashboard();
 
 
 /* MAGYAR HANGFELolvasás – FULLY ÉS CHROME */
+window.samFullyTtsReady = false;
 
+if (typeof fully !== "undefined" &&
+typeof fully.initTts === "function") {
+try {
+fully.bind(
+"ttsInitSuccess",
+"window.samFullyTtsReady = true;"
+);
+fully.initTts();
+} catch (error) {
+console.log("Sam TTS inicializálási hiba:", error);
+}
+}
 let availableVoices = [];
 
 function refreshVoices() {
