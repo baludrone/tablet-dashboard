@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hu">
 <head>
@@ -200,6 +201,21 @@ font-size: 12px;
 margin-top: 15px;
 }
 
+/* INAKTÍV KIJELZŐ SÖTÉTÍTÉSE */
+
+#idle-dimmer {
+position: fixed;
+inset: 0;
+z-index: 900;
+background: rgba(0, 0, 0, 0);
+pointer-events: none;
+transition: background 1.5s ease;
+}
+
+body.idle #idle-dimmer {
+background: rgba(0, 0, 0, 0.78);
+}
+
 /* SAM ROBOT GOMB */
 
 .sam-launcher {
@@ -207,8 +223,8 @@ position: fixed;
 right: 28px;
 bottom: 25px;
 z-index: 1000;
-width: 104px;
-height: 104px;
+width: 116px;
+height: 116px;
 padding: 5px;
 border-radius: 50%;
 border: 2px solid #20dfff;
@@ -405,18 +421,20 @@ letter-spacing: 1px;
 }
 
 @media (max-width: 650px) {
-body { padding: 15px 15px 130px; }
+body { padding: 15px 15px 145px; }
 .top { grid-template-columns: 1fr; }
 .panel { padding: 23px; }
 .header { margin-bottom: 25px; font-size: 16px; letter-spacing: 3px; }
 .weather-content { align-items: flex-start; }
 .details { gap: 20px; }
+
 .sam-launcher {
-width: 82px;
-height: 82px;
+width: 94px;
+height: 94px;
 right: 18px;
 bottom: 20px;
 }
+
 .sam-window { max-height: 88vh; }
 .sam-messages { max-height: 55vh; }
 }
@@ -424,9 +442,10 @@ bottom: 20px;
 </head>
 
 <body>
+
 <div class="dashboard">
 
-<div class="header">SAM HOME SYSTEM · ÜDVÖZLÖM</div>
+<div class="header">SAM HOME SYSTEM</div>
 
 <div class="top">
 
@@ -476,11 +495,16 @@ Időjárás betöltése...
 </section>
 
 <div class="footer">YOUR HOME · YOUR ASSISTANT</div>
+
 </div>
 
+<div id="idle-dimmer"></div>
+
 <!-- SAM ROBOTFEJ GOMB -->
+
 <button class="sam-launcher" id="sam-launcher"
 aria-label="Sam beszélgetés megnyitása">
+
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
@@ -490,63 +514,100 @@ aria-label="Sam beszélgetés megnyitása">
 </linearGradient>
 <filter id="glow">
 <feGaussianBlur stdDeviation="2.5" result="blur"/>
-<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+<feMerge>
+<feMergeNode in="blur"/>
+<feMergeNode in="SourceGraphic"/>
+</feMerge>
 </filter>
 </defs>
-<circle cx="50" cy="50" r="46" fill="#061525" stroke="#1bdfff" stroke-width="1.5"/>
+
+<circle cx="50" cy="50" r="46" fill="#061525"
+stroke="#1bdfff" stroke-width="1.5"/>
+
 <path d="M25 35 Q26 12 50 12 Q74 12 75 35 L72 70 Q67 87 50 88 Q33 87 28 70Z"
 fill="url(#face)" stroke="#6beeff" stroke-width="1.5"/>
+
 <path d="M28 34 Q50 5 72 34 L68 25 Q50 12 32 25Z"
 fill="#0b2943" stroke="#27dfff" stroke-width="2"/>
-<path d="M34 47 L45 44 L43 51 L34 52Z" fill="#00eaff" filter="url(#glow)"/>
-<path d="M66 47 L55 44 L57 51 L66 52Z" fill="#00eaff" filter="url(#glow)"/>
-<path d="M43 67 Q50 71 57 67" fill="none" stroke="#b8faff" stroke-width="2" stroke-linecap="round"/>
-<path d="M50 54 L47 62 L53 62" fill="none" stroke="#8beeff" stroke-width="1.5"/>
+
+<path d="M34 47 L45 44 L43 51 L34 52Z"
+fill="#00eaff" filter="url(#glow)"/>
+
+<path d="M66 47 L55 44 L57 51 L66 52Z"
+fill="#00eaff" filter="url(#glow)"/>
+
+<path d="M43 67 Q50 71 57 67" fill="none"
+stroke="#b8faff" stroke-width="2" stroke-linecap="round"/>
+
+<path d="M50 54 L47 62 L53 62" fill="none"
+stroke="#8beeff" stroke-width="1.5"/>
+
 <path d="M20 43 L13 48 L20 55 M80 43 L87 48 L80 55"
 fill="none" stroke="#21dfff" stroke-width="3" stroke-linecap="round"/>
-<path d="M38 81 L32 94 M62 81 L68 94" stroke="#20dfff" stroke-width="3"/>
+
+<path d="M38 81 L32 94 M62 81 L68 94"
+stroke="#20dfff" stroke-width="3"/>
 </svg>
+
 <span class="sam-label">SAM</span>
 </button>
 
 <!-- SAM CHAT -->
+
 <div class="sam-overlay" id="sam-overlay">
 <div class="sam-window">
+
 <div class="sam-window-header">
+
 <div class="sam-mini-avatar">
 <svg viewBox="0 0 100 100" width="100%" height="100%">
-<circle cx="50" cy="50" r="44" fill="#0b2943" stroke="#20dfff" stroke-width="3"/>
+<circle cx="50" cy="50" r="44" fill="#0b2943"
+stroke="#20dfff" stroke-width="3"/>
 <path d="M27 37 Q28 15 50 15 Q72 15 73 37 L68 72 Q50 91 32 72Z"
 fill="#4389b0" stroke="#9af4ff" stroke-width="2"/>
 <path d="M34 49 L45 46 L43 53 L34 54Z M66 49 L55 46 L57 53 L66 54Z"
 fill="#00efff"/>
-<path d="M43 69 Q50 73 57 69" fill="none" stroke="#d4fbff" stroke-width="2"/>
+<path d="M43 69 Q50 73 57 69" fill="none"
+stroke="#d4fbff" stroke-width="2"/>
 </svg>
 </div>
+
 <div>
 <div class="sam-heading">SAM</div>
 <div class="sam-subheading">SZEMÉLYI ASSZISZTENS · ONLINE</div>
 </div>
-<button class="sam-close" id="sam-close" aria-label="Bezárás">×</button>
+
+<button class="sam-close" id="sam-close"
+aria-label="Bezárás">×</button>
+
 </div>
 
 <div class="sam-messages" id="sam-messages">
 <div class="sam-message bot">
-Jó napot, uram. Miben segíthetek?
+Szia! Miben segíthetek?
 </div>
 </div>
 
 <form class="sam-input-area" id="sam-form">
 <input class="sam-input" id="sam-input"
 type="text" maxlength="2000"
-placeholder="Írjon Samnek..." autocomplete="off">
-<button class="sam-send" id="sam-send" type="submit">KÜLDÉS</button>
+placeholder="Írj Samnek..." autocomplete="off">
+
+<button class="sam-send" id="sam-send"
+type="submit">KÜLDÉS</button>
 </form>
-<div class="sam-hint">SAM HOME SYSTEM · TITKOSÍTOTT API-KAPCSOLAT</div>
+
+<div class="sam-hint">
+SAM HOME SYSTEM · TITKOSÍTOTT API-KAPCSOLAT
+</div>
+
 </div>
 </div>
 
 <script>
+
+/* ÓRA */
+
 function updateClock() {
 const now = new Date();
 
@@ -568,7 +629,9 @@ day: "numeric"
 updateClock();
 setInterval(updateClock, 1000);
 
-// NAPTÁR
+
+/* NAPTÁR */
+
 const calendarUrl =
 "https://sam-calendar.baludrone.workers.dev/";
 
@@ -667,7 +730,9 @@ status.textContent = "A naptár jelenleg nem érhető el.";
 loadCalendar();
 setInterval(loadCalendar, 5 * 60 * 1000);
 
-// IDŐJÁRÁS
+
+/* IDŐJÁRÁS */
+
 function weatherInfo(code) {
 if (code === 0) return ["☀️", "Derült idő"];
 if (code <= 2) return ["🌤️", "Gyengén felhős"];
@@ -700,20 +765,26 @@ const info = weatherInfo(c.weather_code);
 
 document.getElementById("temp").textContent =
 Math.round(c.temperature_2m) + "°";
+
 document.getElementById("icon").textContent = info[0];
 document.getElementById("description").textContent = info[1];
+
 document.getElementById("humidity").textContent =
 c.relative_humidity_2m + "%";
+
 document.getElementById("wind").textContent =
 Math.round(c.wind_speed_10m) + " km/h";
+
 document.getElementById("minmax").textContent =
 Math.round(d.temperature_2m_max[0]) + "° / " +
 Math.round(d.temperature_2m_min[0]) + "°";
 
 document.getElementById("error").textContent = "";
+
 } catch (e) {
 document.getElementById("description").textContent =
 "Időjárás nem elérhető";
+
 document.getElementById("error").textContent =
 "Ellenőrizd az internetkapcsolatot.";
 }
@@ -722,51 +793,134 @@ document.getElementById("error").textContent =
 loadWeather();
 setInterval(loadWeather, 15 * 60 * 1000);
 
-// SAM BESZÉLGETÉS
-const samVoiceUrl = "https://sam-voice.baludrone.workers.dev/";
+
+/* KIJELZŐ AKTIVITÁS ÉS SÖTÉTÍTÉS */
+
+let idleTimer;
+
+function wakeDashboard() {
+document.body.classList.remove("idle");
+
+clearTimeout(idleTimer);
+
+if (samOverlay.classList.contains("open")) return;
+
+idleTimer = setTimeout(() => {
+document.body.classList.add("idle");
+}, 60 * 1000);
+}
+
+["pointerdown", "keydown", "touchstart", "input"].forEach(eventName => {
+document.addEventListener(eventName, wakeDashboard, {
+passive: true
+});
+});
+
+wakeDashboard();
+
+
+/* SAM BESZÉLGETÉS ÉS MAGYAR HANG */
+
+const samVoiceUrl =
+"https://sam-voice.baludrone.workers.dev/";
 
 const samOverlay = document.getElementById("sam-overlay");
 const samMessages = document.getElementById("sam-messages");
 const samInput = document.getElementById("sam-input");
 const samSend = document.getElementById("sam-send");
 
+
+/* MAGYAR BESZÉDFELISMERÉS HELYETT BESZÉDFELolvasás */
+
+function speakSam(text) {
+if (!("speechSynthesis" in window)) {
+return;
+}
+
+window.speechSynthesis.cancel();
+
+const utterance = new SpeechSynthesisUtterance(text);
+
+utterance.lang = "hu-HU";
+utterance.rate = 0.95;
+utterance.pitch = 0.9;
+utterance.volume = 1;
+
+const voices = window.speechSynthesis.getVoices();
+
+const hungarianVoice = voices.find(voice =>
+voice.lang.toLowerCase().startsWith("hu")
+);
+
+if (hungarianVoice) {
+utterance.voice = hungarianVoice;
+}
+
+window.speechSynthesis.speak(utterance);
+}
+
+
+/* CHAT ABLAK */
+
 document.getElementById("sam-launcher").addEventListener("click", () => {
+wakeDashboard();
 samOverlay.classList.add("open");
 samInput.focus();
 });
 
-document.getElementById("sam-close").addEventListener("click", () => {
+function closeSam() {
 samOverlay.classList.remove("open");
-});
+
+if ("speechSynthesis" in window) {
+window.speechSynthesis.cancel();
+}
+
+wakeDashboard();
+}
+
+document.getElementById("sam-close").addEventListener("click", closeSam);
 
 samOverlay.addEventListener("click", event => {
 if (event.target === samOverlay) {
-samOverlay.classList.remove("open");
+closeSam();
 }
 });
 
 document.addEventListener("keydown", event => {
 if (event.key === "Escape") {
-samOverlay.classList.remove("open");
+closeSam();
 }
 });
 
+
+/* ÜZENETEK */
+
 function addSamMessage(text, type) {
 const message = document.createElement("div");
+
 message.className = "sam-message " + type;
 message.textContent = text;
+
 samMessages.appendChild(message);
 samMessages.scrollTop = samMessages.scrollHeight;
+
 return message;
 }
+
+
+/* API KAPCSOLAT */
 
 document.getElementById("sam-form").addEventListener("submit", async event => {
 event.preventDefault();
 
 const message = samInput.value.trim();
+
 if (!message || samSend.disabled) return;
 
+wakeDashboard();
+
 addSamMessage(message, "user");
+
 samInput.value = "";
 samSend.disabled = true;
 
@@ -782,24 +936,38 @@ body: JSON.stringify({ message })
 });
 
 if (!response.ok) {
-throw new Error("Sam kapcsolata jelenleg nem elérhető. (" + response.status + ")");
+throw new Error(
+"Sam kapcsolata jelenleg nem elérhető. (" +
+response.status + ")"
+);
 }
 
 const data = await response.json();
 
-waiting.textContent =
-data.answer || "Elnézést, uram. Most nem érkezett válasz.";
+const answer =
+data.answer || "Most nem érkezett válasz.";
+
+waiting.textContent = answer;
+
+/* SAM MAGYARUL FELolvassa A VÁLASZT */
+
+speakSam(answer);
 
 } catch (error) {
+
 waiting.textContent =
-"Uram, most nem sikerült kapcsolódnom. " +
-(error.message || "Ellenőrizze a kapcsolatot.");
-}
+"Most nem sikerült kapcsolódni. " +
+(error.message || "Ellenőrizd a kapcsolatot.");
+
+} finally {
 
 samSend.disabled = false;
 samInput.focus();
 samMessages.scrollTop = samMessages.scrollHeight;
+
+}
 });
+
 </script>
 </body>
 </html>
