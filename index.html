@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hu">
 <head>
@@ -13,7 +12,7 @@
 body {
 margin: 0;
 min-height: 100vh;
-padding: 28px;
+padding: 28px 28px 130px;
 color: #e2fbff;
 font-family: Arial, sans-serif;
 background:
@@ -201,13 +200,225 @@ font-size: 12px;
 margin-top: 15px;
 }
 
+/* SAM ROBOT GOMB */
+
+.sam-launcher {
+position: fixed;
+right: 28px;
+bottom: 25px;
+z-index: 1000;
+width: 104px;
+height: 104px;
+padding: 5px;
+border-radius: 50%;
+border: 2px solid #20dfff;
+background: radial-gradient(circle, #123c59, #020914 72%);
+box-shadow:
+0 0 10px #00dfff,
+0 0 25px #008cff,
+0 0 55px #006eff99,
+inset 0 0 18px #00dfff66;
+cursor: pointer;
+animation: samPulse 3s ease-in-out infinite;
+}
+
+.sam-launcher:hover {
+transform: scale(1.07);
+box-shadow:
+0 0 15px #00eaff,
+0 0 35px #008cff,
+0 0 70px #006eff;
+}
+
+.sam-launcher svg {
+width: 100%;
+height: 100%;
+display: block;
+}
+
+.sam-label {
+position: absolute;
+bottom: -20px;
+left: 0;
+right: 0;
+text-align: center;
+color: #70edff;
+font-size: 10px;
+letter-spacing: 3px;
+text-shadow: 0 0 10px #00cfff;
+}
+
+@keyframes samPulse {
+0%, 100% { box-shadow: 0 0 10px #00dfff, 0 0 25px #008cff, 0 0 55px #006eff99; }
+50% { box-shadow: 0 0 16px #00eaff, 0 0 38px #008cff, 0 0 75px #006eff; }
+}
+
+/* SAM BESZÉLGETŐABLAK */
+
+.sam-overlay {
+display: none;
+position: fixed;
+inset: 0;
+z-index: 2000;
+background: #010711dd;
+backdrop-filter: blur(8px);
+align-items: center;
+justify-content: center;
+padding: 18px;
+}
+
+.sam-overlay.open { display: flex; }
+
+.sam-window {
+width: 100%;
+max-width: 520px;
+max-height: 85vh;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+border: 1px solid #14cfff;
+border-radius: 22px;
+background: linear-gradient(145deg, #10283e, #030b16 75%);
+box-shadow: 0 0 20px #00cfff66, 0 0 65px #006eff55;
+}
+
+.sam-window-header {
+display: flex;
+align-items: center;
+gap: 14px;
+padding: 17px 20px;
+border-bottom: 1px solid #167ca5;
+}
+
+.sam-mini-avatar {
+width: 48px;
+height: 48px;
+border-radius: 50%;
+border: 2px solid #20dfff;
+box-shadow: 0 0 15px #00cfff;
+background: #061322;
+}
+
+.sam-heading {
+flex: 1;
+color: #68eaff;
+font-size: 17px;
+letter-spacing: 3px;
+text-shadow: 0 0 12px #00cfff;
+}
+
+.sam-subheading {
+color: #83b9d0;
+font-size: 11px;
+margin-top: 5px;
+letter-spacing: 1px;
+}
+
+.sam-close {
+border: 0;
+background: transparent;
+color: #8deeff;
+font-size: 28px;
+cursor: pointer;
+}
+
+.sam-messages {
+padding: 20px;
+overflow-y: auto;
+min-height: 220px;
+max-height: 48vh;
+display: flex;
+flex-direction: column;
+gap: 13px;
+}
+
+.sam-message {
+max-width: 88%;
+padding: 12px 15px;
+border-radius: 14px;
+font-size: 14px;
+line-height: 1.5;
+overflow-wrap: anywhere;
+}
+
+.sam-message.bot {
+align-self: flex-start;
+color: #d9faff;
+background: #0b3048;
+border: 1px solid #167ca5;
+box-shadow: 0 0 12px #00cfff18;
+}
+
+.sam-message.user {
+align-self: flex-end;
+color: #ffffff;
+background: #07547a;
+border: 1px solid #16bce9;
+}
+
+.sam-input-area {
+display: flex;
+gap: 9px;
+padding: 15px;
+border-top: 1px solid #167ca5;
+}
+
+.sam-input {
+flex: 1;
+min-width: 0;
+padding: 13px 14px;
+border-radius: 12px;
+border: 1px solid #167ca5;
+outline: none;
+background: #061522;
+color: #e2fbff;
+font-size: 14px;
+}
+
+.sam-input:focus {
+border-color: #20dfff;
+box-shadow: 0 0 12px #00cfff55;
+}
+
+.sam-send {
+padding: 0 18px;
+border-radius: 12px;
+border: 1px solid #20dfff;
+background: #07547a;
+color: white;
+font-size: 14px;
+cursor: pointer;
+box-shadow: 0 0 12px #00cfff55;
+}
+
+.sam-send:disabled {
+opacity: 0.5;
+cursor: wait;
+}
+
+.sam-hint {
+padding: 0 16px 14px;
+color: #679ab4;
+font-size: 10px;
+text-align: center;
+letter-spacing: 1px;
+}
+
 @media (max-width: 650px) {
-body { padding: 15px; }
+body { padding: 15px 15px 130px; }
 .top { grid-template-columns: 1fr; }
 .panel { padding: 23px; }
 .header { margin-bottom: 25px; font-size: 16px; letter-spacing: 3px; }
 .weather-content { align-items: flex-start; }
 .details { gap: 20px; }
+.sam-launcher {
+width: 82px;
+height: 82px;
+right: 18px;
+bottom: 20px;
+}
+.sam-window { max-height: 88vh; }
+.sam-messages { max-height: 55vh; }
 }
 </style>
 </head>
@@ -265,6 +476,74 @@ Időjárás betöltése...
 </section>
 
 <div class="footer">YOUR HOME · YOUR ASSISTANT</div>
+</div>
+
+<!-- SAM ROBOTFEJ GOMB -->
+<button class="sam-launcher" id="sam-launcher"
+aria-label="Sam beszélgetés megnyitása">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#b9faff"/>
+<stop offset="0.45" stop-color="#397caa"/>
+<stop offset="1" stop-color="#071a30"/>
+</linearGradient>
+<filter id="glow">
+<feGaussianBlur stdDeviation="2.5" result="blur"/>
+<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>
+<circle cx="50" cy="50" r="46" fill="#061525" stroke="#1bdfff" stroke-width="1.5"/>
+<path d="M25 35 Q26 12 50 12 Q74 12 75 35 L72 70 Q67 87 50 88 Q33 87 28 70Z"
+fill="url(#face)" stroke="#6beeff" stroke-width="1.5"/>
+<path d="M28 34 Q50 5 72 34 L68 25 Q50 12 32 25Z"
+fill="#0b2943" stroke="#27dfff" stroke-width="2"/>
+<path d="M34 47 L45 44 L43 51 L34 52Z" fill="#00eaff" filter="url(#glow)"/>
+<path d="M66 47 L55 44 L57 51 L66 52Z" fill="#00eaff" filter="url(#glow)"/>
+<path d="M43 67 Q50 71 57 67" fill="none" stroke="#b8faff" stroke-width="2" stroke-linecap="round"/>
+<path d="M50 54 L47 62 L53 62" fill="none" stroke="#8beeff" stroke-width="1.5"/>
+<path d="M20 43 L13 48 L20 55 M80 43 L87 48 L80 55"
+fill="none" stroke="#21dfff" stroke-width="3" stroke-linecap="round"/>
+<path d="M38 81 L32 94 M62 81 L68 94" stroke="#20dfff" stroke-width="3"/>
+</svg>
+<span class="sam-label">SAM</span>
+</button>
+
+<!-- SAM CHAT -->
+<div class="sam-overlay" id="sam-overlay">
+<div class="sam-window">
+<div class="sam-window-header">
+<div class="sam-mini-avatar">
+<svg viewBox="0 0 100 100" width="100%" height="100%">
+<circle cx="50" cy="50" r="44" fill="#0b2943" stroke="#20dfff" stroke-width="3"/>
+<path d="M27 37 Q28 15 50 15 Q72 15 73 37 L68 72 Q50 91 32 72Z"
+fill="#4389b0" stroke="#9af4ff" stroke-width="2"/>
+<path d="M34 49 L45 46 L43 53 L34 54Z M66 49 L55 46 L57 53 L66 54Z"
+fill="#00efff"/>
+<path d="M43 69 Q50 73 57 69" fill="none" stroke="#d4fbff" stroke-width="2"/>
+</svg>
+</div>
+<div>
+<div class="sam-heading">SAM</div>
+<div class="sam-subheading">SZEMÉLYI ASSZISZTENS · ONLINE</div>
+</div>
+<button class="sam-close" id="sam-close" aria-label="Bezárás">×</button>
+</div>
+
+<div class="sam-messages" id="sam-messages">
+<div class="sam-message bot">
+Jó napot, uram. Miben segíthetek?
+</div>
+</div>
+
+<form class="sam-input-area" id="sam-form">
+<input class="sam-input" id="sam-input"
+type="text" maxlength="2000"
+placeholder="Írjon Samnek..." autocomplete="off">
+<button class="sam-send" id="sam-send" type="submit">KÜLDÉS</button>
+</form>
+<div class="sam-hint">SAM HOME SYSTEM · TITKOSÍTOTT API-KAPCSOLAT</div>
+</div>
 </div>
 
 <script>
@@ -339,7 +618,6 @@ item.className = "event";
 
 const date = document.createElement("div");
 date.className = "event-date";
-
 date.textContent = formatCalendarDate(event.start);
 
 if (event.end &&
@@ -379,7 +657,6 @@ throw new Error("Naptárkapcsolati hiba");
 }
 
 const events = await response.json();
-
 renderCalendar(events);
 
 } catch (error) {
@@ -444,6 +721,85 @@ document.getElementById("error").textContent =
 
 loadWeather();
 setInterval(loadWeather, 15 * 60 * 1000);
+
+// SAM BESZÉLGETÉS
+const samVoiceUrl = "https://sam-voice.baludrone.workers.dev/";
+
+const samOverlay = document.getElementById("sam-overlay");
+const samMessages = document.getElementById("sam-messages");
+const samInput = document.getElementById("sam-input");
+const samSend = document.getElementById("sam-send");
+
+document.getElementById("sam-launcher").addEventListener("click", () => {
+samOverlay.classList.add("open");
+samInput.focus();
+});
+
+document.getElementById("sam-close").addEventListener("click", () => {
+samOverlay.classList.remove("open");
+});
+
+samOverlay.addEventListener("click", event => {
+if (event.target === samOverlay) {
+samOverlay.classList.remove("open");
+}
+});
+
+document.addEventListener("keydown", event => {
+if (event.key === "Escape") {
+samOverlay.classList.remove("open");
+}
+});
+
+function addSamMessage(text, type) {
+const message = document.createElement("div");
+message.className = "sam-message " + type;
+message.textContent = text;
+samMessages.appendChild(message);
+samMessages.scrollTop = samMessages.scrollHeight;
+return message;
+}
+
+document.getElementById("sam-form").addEventListener("submit", async event => {
+event.preventDefault();
+
+const message = samInput.value.trim();
+if (!message || samSend.disabled) return;
+
+addSamMessage(message, "user");
+samInput.value = "";
+samSend.disabled = true;
+
+const waiting = addSamMessage("Sam gondolkodik...", "bot");
+
+try {
+const response = await fetch(samVoiceUrl, {
+method: "POST",
+headers: {
+"Content-Type": "application/json"
+},
+body: JSON.stringify({ message })
+});
+
+if (!response.ok) {
+throw new Error("Sam kapcsolata jelenleg nem elérhető. (" + response.status + ")");
+}
+
+const data = await response.json();
+
+waiting.textContent =
+data.answer || "Elnézést, uram. Most nem érkezett válasz.";
+
+} catch (error) {
+waiting.textContent =
+"Uram, most nem sikerült kapcsolódnom. " +
+(error.message || "Ellenőrizze a kapcsolatot.");
+}
+
+samSend.disabled = false;
+samInput.focus();
+samMessages.scrollTop = samMessages.scrollHeight;
+});
 </script>
 </body>
 </html>
