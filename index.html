@@ -22,10 +22,7 @@ radial-gradient(ellipse at 50% 100%, #06283a 0%, transparent 55%),
 linear-gradient(145deg, #020711, #091827 60%, #020711);
 }
 
-.dashboard {
-max-width: 1100px;
-margin: auto;
-}
+.dashboard { max-width: 1100px; margin: auto; }
 
 .header {
 text-align: center;
@@ -48,9 +45,7 @@ background: linear-gradient(145deg, #10283e, #071522);
 border: 1px solid #167ca5;
 border-radius: 20px;
 padding: 28px;
-box-shadow:
-0 0 12px #00bfff22,
-0 0 30px #009dff18,
+box-shadow: 0 0 12px #00bfff22, 0 0 30px #009dff18,
 inset 0 0 25px #00c8ff0d;
 }
 
@@ -67,9 +62,7 @@ color: #b4f5ff;
 font-size: clamp(65px, 11vw, 112px);
 font-weight: 200;
 letter-spacing: 2px;
-text-shadow:
-0 0 8px #00dfff,
-0 0 22px #00bfff,
+text-shadow: 0 0 8px #00dfff, 0 0 22px #00bfff,
 0 0 45px #0077ff99;
 }
 
@@ -89,25 +82,56 @@ letter-spacing: 3px;
 text-shadow: 0 0 10px #00cfff;
 }
 
-.calendar-empty {
+.calendar-list {
 border-top: 1px solid #167ca5;
 margin-top: 20px;
-padding-top: 25px;
-color: #b3dbea;
-line-height: 1.7;
-font-size: 14px;
+padding-top: 18px;
 }
 
 .calendar-icon {
-font-size: 34px;
+font-size: 30px;
 margin-bottom: 12px;
 color: #62eaff;
 text-shadow: 0 0 12px #00cfff, 0 0 25px #008cff;
 }
 
-.weather {
-margin-top: 22px;
+.calendar-status {
+color: #82b8d0;
+font-size: 12px;
+line-height: 1.6;
+margin-bottom: 12px;
 }
+
+.event {
+border-left: 2px solid #20dfff;
+padding: 10px 12px;
+margin: 12px 0;
+background: #0c3045;
+border-radius: 0 9px 9px 0;
+box-shadow: 0 0 12px #00cfff12;
+}
+
+.event-date {
+color: #62eaff;
+font-size: 11px;
+letter-spacing: 1px;
+margin-bottom: 6px;
+}
+
+.event-name {
+color: #e2fbff;
+font-size: 15px;
+line-height: 1.4;
+overflow-wrap: anywhere;
+}
+
+.event-location {
+color: #82b8d0;
+font-size: 12px;
+margin-top: 5px;
+}
+
+.weather { margin-top: 22px; }
 
 .weather-content {
 display: flex;
@@ -142,10 +166,7 @@ font-weight: 200;
 text-shadow: 0 0 10px #00dfff, 0 0 25px #00aaff;
 }
 
-.description {
-color: #b4dce9;
-font-size: 15px;
-}
+.description { color: #b4dce9; font-size: 15px; }
 
 .details {
 display: flex;
@@ -207,13 +228,11 @@ body { padding: 15px; }
 
 <section class="panel">
 <div class="section-title">NAPTÁR</div>
-<div class="calendar-empty">
 <div class="calendar-icon">▦</div>
-<div style="color:#65eaff; margin-bottom:8px; text-shadow:0 0 10px #00cfff;">
-NAPTÁRKAPCSOLAT
+<div class="calendar-status" id="calendar-status">
+Naptár betöltése...
 </div>
-A naptár biztonságos csatlakoztatása még hátravan.
-</div>
+<div class="calendar-list" id="calendar-list"></div>
 </section>
 
 </div>
@@ -270,6 +289,108 @@ day: "numeric"
 updateClock();
 setInterval(updateClock, 1000);
 
+// NAPTÁR
+const calendarUrl =
+"https://sam-calendar.baludrone.workers.dev/";
+
+function formatCalendarDate(value) {
+const date = new Date(value);
+
+if (isNaN(date.getTime())) return "";
+
+const allDayDate =
+value.endsWith("T00:00:00.000Z");
+
+if (allDayDate) {
+return date.toLocaleDateString("hu-HU", {
+timeZone: "UTC",
+year: "numeric",
+month: "long",
+day: "numeric"
+});
+}
+
+return date.toLocaleString("hu-HU", {
+timeZone: "Europe/Budapest",
+month: "long",
+day: "numeric",
+hour: "2-digit",
+minute: "2-digit"
+});
+}
+
+function renderCalendar(events) {
+const list = document.getElementById("calendar-list");
+const status = document.getElementById("calendar-status");
+
+list.replaceChildren();
+
+if (!Array.isArray(events) || events.length === 0) {
+status.textContent = "Jelenleg nincs megjeleníthető esemény.";
+return;
+}
+
+status.textContent =
+"● " + events.length + " közelgő esemény";
+
+events.forEach(event => {
+const item = document.createElement("div");
+item.className = "event";
+
+const date = document.createElement("div");
+date.className = "event-date";
+
+date.textContent = formatCalendarDate(event.start);
+
+if (event.end &&
+!event.start.endsWith("T00:00:00.000Z")) {
+date.textContent += " – " + formatCalendarDate(event.end);
+}
+
+const name = document.createElement("div");
+name.className = "event-name";
+name.textContent = event.summary || "Névtelen esemény";
+
+item.appendChild(date);
+item.appendChild(name);
+
+if (event.location) {
+const location = document.createElement("div");
+location.className = "event-location";
+location.textContent = event.location;
+item.appendChild(location);
+}
+
+list.appendChild(item);
+});
+}
+
+async function loadCalendar() {
+const status = document.getElementById("calendar-status");
+
+try {
+const response = await fetch(
+calendarUrl + "?t=" + Date.now(),
+{ cache: "no-store" }
+);
+
+if (!response.ok) {
+throw new Error("Naptárkapcsolati hiba");
+}
+
+const events = await response.json();
+
+renderCalendar(events);
+
+} catch (error) {
+status.textContent = "A naptár jelenleg nem érhető el.";
+}
+}
+
+loadCalendar();
+setInterval(loadCalendar, 5 * 60 * 1000);
+
+// IDŐJÁRÁS
 function weatherInfo(code) {
 if (code === 0) return ["☀️", "Derült idő"];
 if (code <= 2) return ["🌤️", "Gyengén felhős"];
