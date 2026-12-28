@@ -22,7 +22,57 @@ radial-gradient(ellipse at 50% 100%, #06283a 0%, transparent 55%),
 linear-gradient(145deg, #020711, #091827 60%, #020711);
 }
 
-.dashboard { max-width: 1100px; margin: auto; }
+/* FUTURISZTIKUS CSILLAGOS ÉGBOLT */
+
+body::before {
+content: "";
+position: fixed;
+inset: 0;
+z-index: 0;
+pointer-events: none;
+background-image:
+radial-gradient(1px 1px at 8% 12%, #b8f5ff 99%, transparent),
+radial-gradient(2px 2px at 19% 34%, #55dfff 99%, transparent),
+radial-gradient(1px 1px at 31% 9%, #ffffff 99%, transparent),
+radial-gradient(1px 1px at 43% 25%, #7deaff 99%, transparent),
+radial-gradient(2px 2px at 58% 13%, #b8f5ff 99%, transparent),
+radial-gradient(1px 1px at 72% 29%, #ffffff 99%, transparent),
+radial-gradient(1px 1px at 86% 16%, #62dfff 99%, transparent),
+radial-gradient(2px 2px at 94% 43%, #8beaff 99%, transparent),
+radial-gradient(1px 1px at 13% 67%, #ffffff 99%, transparent),
+radial-gradient(1px 1px at 38% 79%, #6bdfff 99%, transparent),
+radial-gradient(2px 2px at 67% 72%, #b8f5ff 99%, transparent),
+radial-gradient(1px 1px at 89% 84%, #ffffff 99%, transparent);
+background-size: 100% 100%;
+opacity: 0.65;
+}
+
+/* HALVÁNY KÉK KOZMIKUS FÉNY */
+
+body::after {
+content: "";
+position: fixed;
+width: 75vw;
+height: 75vw;
+max-width: 700px;
+max-height: 700px;
+right: -25%;
+top: 12%;
+z-index: 0;
+pointer-events: none;
+border-radius: 50%;
+background: radial-gradient(circle,
+#0876a51a 0%,
+#0065a00c 35%,
+transparent 70%);
+}
+
+.dashboard {
+max-width: 1100px;
+margin: auto;
+position: relative;
+z-index: 1;
+}
 
 .header {
 text-align: center;
@@ -41,12 +91,13 @@ gap: 22px;
 }
 
 .panel {
-background: linear-gradient(145deg, #10283e, #071522);
+background: linear-gradient(145deg, #10283eee, #071522f2);
 border: 1px solid #167ca5;
 border-radius: 20px;
 padding: 28px;
 box-shadow: 0 0 12px #00bfff22, 0 0 30px #009dff18,
 inset 0 0 25px #00c8ff0d;
+backdrop-filter: blur(5px);
 }
 
 .section-title {
@@ -265,8 +316,12 @@ text-shadow: 0 0 10px #00cfff;
 }
 
 @keyframes samPulse {
-0%, 100% { box-shadow: 0 0 10px #00dfff, 0 0 25px #008cff, 0 0 55px #006eff99; }
-50% { box-shadow: 0 0 16px #00eaff, 0 0 38px #008cff, 0 0 75px #006eff; }
+0%, 100% {
+box-shadow: 0 0 10px #00dfff, 0 0 25px #008cff, 0 0 55px #006eff99;
+}
+50% {
+box-shadow: 0 0 16px #00eaff, 0 0 38px #008cff, 0 0 75px #006eff;
+}
 }
 
 /* SAM BESZÉLGETŐABLAK */
@@ -794,6 +849,17 @@ loadWeather();
 setInterval(loadWeather, 15 * 60 * 1000);
 
 
+/* SAM ELEMEK - FONTOS: ELŐRE DEKLARÁLJUK */
+
+const samOverlay = document.getElementById("sam-overlay");
+const samMessages = document.getElementById("sam-messages");
+const samInput = document.getElementById("sam-input");
+const samSend = document.getElementById("sam-send");
+
+const samVoiceUrl =
+"https://sam-voice.baludrone.workers.dev/";
+
+
 /* KIJELZŐ AKTIVITÁS ÉS SÖTÉTÍTÉS */
 
 let idleTimer;
@@ -819,18 +885,7 @@ passive: true
 wakeDashboard();
 
 
-/* SAM BESZÉLGETÉS ÉS MAGYAR HANG */
-
-const samVoiceUrl =
-"https://sam-voice.baludrone.workers.dev/";
-
-const samOverlay = document.getElementById("sam-overlay");
-const samMessages = document.getElementById("sam-messages");
-const samInput = document.getElementById("sam-input");
-const samSend = document.getElementById("sam-send");
-
-
-/* MAGYAR BESZÉDFELISMERÉS HELYETT BESZÉDFELolvasás */
+/* MAGYAR BESZÉDFELolvasás */
 
 function speakSam(text) {
 if (!("speechSynthesis" in window)) {
@@ -887,7 +942,7 @@ closeSam();
 });
 
 document.addEventListener("keydown", event => {
-if (event.key === "Escape") {
+if (event.key === "Escape" && samOverlay.classList.contains("open")) {
 closeSam();
 }
 });
@@ -948,8 +1003,6 @@ const answer =
 data.answer || "Most nem érkezett válasz.";
 
 waiting.textContent = answer;
-
-/* SAM MAGYARUL FELolvassa A VÁLASZT */
 
 speakSam(answer);
 
