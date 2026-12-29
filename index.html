@@ -260,7 +260,7 @@ transition: background 1.5s ease;
 }
 
 body.idle #idle-dimmer {
-background: rgba(0, 0, 0, 0.78);
+background: rgba(0, 0, 0, 0.8);
 }
 
 /* SAM ROBOT GOMB */
@@ -565,6 +565,18 @@ body:after,.calendar-icon{display:none}
 #feedback{background:#00131cec;border-radius:12px;padding:5px 10px}#feedback:empty{display:none}
 @media(max-aspect-ratio:11/10),(max-width:700px){
 .dashboard{display:block;padding:18px 0}.header{font-size:21px;margin:12px}.top,.weather{width:100%}.top{grid-template-columns:1fr;gap:12px}.panel{padding:16px;max-height:280px}.clock{font-size:56px}.status,.event-date,.location,.description,.details,.weather .section-title{font-size:12px}.event-name,.details strong{font-size:16px}.temperature,.weather-icon{font-size:32px}.weather-content{display:block}.weather-content>div:first-child,.details{width:100%;margin-top:12px}.dock{grid-template-columns:repeat(3,1fr);grid-gap:20px 0;margin:25px 0}.dock button,#sam-launcher{width:23vw;height:23vw;font-size:2.7vw}.dock svg{width:8vw;height:8vw}#sam-launcher{grid-column:2;justify-self:center}.controls{flex-wrap:wrap}}
+
+/* Az elsötétítő réteg csak a SAM gomb mögé kerüljön. */
+.dashboard{z-index:auto}
+#sam-launcher{z-index:901}
+#hot{flex:none}
+#feedback{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media(max-width:700px){#feedback{max-width:100%}}
+
+#agenda{cursor:pointer;touch-action:manipulation;border:1px solid #61faff;border-radius:20px;box-shadow:0 0 0 3px #001c29,0 0 0 4px #2096a1,0 0 16px #00edff42,inset 0 0 18px #00eaff26}
+#agenda:active,#agenda:focus-visible{outline:2px solid #abffff;outline-offset:3px}
+#agenda .section-title{display:flex;align-items:center;justify-content:space-between}
+#agenda svg{width:1.35em;height:1.35em;filter:drop-shadow(0 0 5px #00d9ff)}
 </style>
 </head>
 
@@ -583,8 +595,8 @@ body:after,.calendar-icon{display:none}
 <div class="status">● SYSTEM ONLINE</div>
 </section>
 
-<section class="panel">
-<div class="section-title">NAPTÁR</div>
+<section class="panel" id="agenda" role="button" tabindex="0" aria-label="Naptár felolvasása mára, holnapra és holnaputánra">
+<div class="section-title">NAPTÁR<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 5q7 7 0 14"/></svg></div>
 <div class="calendar-icon">▦</div>
 <div class="calendar-status" id="calendar-status">
 Naptár betöltése...
@@ -623,7 +635,7 @@ Időjárás betöltése...
 
 <div class="dock" id="dock">
 <button id="sam-launcher" aria-label="Sam beszélgetés megnyitása"><span class="portrait"></span><b>SAM</b></button></div>
-<div class="controls"><button id="hot">◉　HEY SAM · KI</button><span id="feedback" role="status"></span></div></div>
+<div class="controls"><button id="hot">◉　HANGVEZÉRLÉS · KI</button><span id="feedback" role="status"></span></div></div>
 <div id="idle-dimmer"></div>
 <div class="sam-overlay" id="sam-overlay">
 <div class="sam-window">
@@ -726,7 +738,37 @@ minute: "2-digit"
 });
 }
 
+
+let agendaEvents;
+const localDay=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit'});
+function dayIndex(d){
+ const parts={};
+ for(const part of localDay.formatToParts(d))parts[part.type]=part.value;
+ return Date.UTC(+parts.year,+parts.month-1,+parts.day)/86400000;
+}
+function agendaText(events,now=new Date()){
+ if(events===undefined)return 'A naptár még betöltődik.';
+ if(!Array.isArray(events))return 'A naptár jelenleg nem érhető el.';
+ const today=dayIndex(now), days=[[],[],[]], titles=['Ma','Holnap','Holnapután'];
+ const sorted=events.filter(e=>e&&e.start&&Number.isFinite(Date.parse(e.start))).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
+ for(const e of sorted){
+   const start=new Date(e.start),end=new Date(e.end);
+   const first=dayIndex(start)-today;
+   const last=end>start?dayIndex(new Date(end.getTime()-1))-today:first;
+   for(let i=Math.max(first,0);i<=Math.min(last,2);i++)
+     days[i].push(String(e.summary||'Névtelen esemény').trim());
+ }
+ return days.map((names,i)=>names.length?titles[i]+': '+names.join(', ')+'.':'').filter(Boolean).join(' ')||'Mára, holnapra és holnaputánra nincs bejegyzés a naptárban.';
+}
+const agenda=document.getElementById('agenda');
+agenda.onclick=()=>{wakeDashboard();speakSam(agendaText(agendaEvents))};
+agenda.onkeydown=e=>{
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)agenda.click()}
+};
 function renderCalendar(events) {
+if(!Array.isArray(events))throw new Error('Naptárhiba');
+agendaEvents=events;
+
 const list = document.getElementById("calendar-list");
 const status = document.getElementById("calendar-status");
 
@@ -788,6 +830,8 @@ const events = await response.json();
 renderCalendar(events);
 
 } catch (error) {
+agendaEvents=null;
+document.getElementById("calendar-list").textContent="";
 status.textContent = "A naptár jelenleg nem érhető el.";
 }
 }
@@ -960,7 +1004,7 @@ if (
 !("speechSynthesis" in window) ||
 !("SpeechSynthesisUtterance" in window)
 ) {
-samHint.textContent =
+finish();samHint.textContent =
 "A hangfelolvasás ebben a böngészőben nem támogatott.";
 return;
 }
@@ -1023,12 +1067,12 @@ const lines=[
 'Szia Ercsi, üdv újra itthon, remélem jól telt a napod!',
 'Szia Balu, üdv újra itthon, remélem jól telt a napod!',
 'Üdv nálunk, Sam vagyok, a ház okos asszisztense. Szeretettel köszönti Miló, Levi, Erika és Balázs. Kérem, fáradjanak beljebb!',
-'Halihó! Sam vagyok, a ház okos asszisztense. Jaj, de jó, hogy jöttél, már csak te hiányoztál ide. Balu, minek kellett beengedni? Nem azt beszéltük, hogy többet nem jöhetnek be? Haha, kerülj beljebb!',
+'Halihó! Sam vagyok, a ház okos asszisztense. Jaj, de jó, hogy jöttél, már csak te hiányoztál ide. Balu, minek kellett beengedni? Nem azt beszéltük, hogy többet nem jöhetnek be? Kerülj beljebb!',
 'PC · A Wake-on-LAN még nincs beállítva.'];
 const symbols=['M10 3H4v18h6 M9 12h12m-5-5 5 5-5 5','M12 21 3 12C-2 5 7 0 12 7 17 0 26 5 21 12Z','M12 3 2 11h3v10h5v-7h4v7h5V11h3Z','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21q0-12 16-4v4','M11 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M1 21q0-7 6-7t6 7M15 5a4 4 0 0 1 0 8m1 2q6 0 6 6','M2 4h20v13H2ZM12 17v4m-5 0h10'];
 const dock=document.getElementById('dock'), hot=document.getElementById('hot'), feedback=document.getElementById('feedback');
 let noteTimer, pulseTimer,lastSpeech='',lastId='',watch=null,enabled=false,retry,shortRuns=0;
-function notice(t){feedback.textContent=t;clearTimeout(noteTimer);noteTimer=setTimeout(()=>feedback.textContent='',6500)}
+function notice(t){feedback.textContent=t;clearTimeout(noteTimer);noteTimer=setTimeout(()=>feedback.textContent=enabled?state:"",6500)}
 labels.forEach((name,i)=>{
  const b=document.createElement('button');
  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+symbols[i]+'"/></svg>'+name;
@@ -1044,6 +1088,7 @@ function runAction(i){
  return lines[i];
 }
 function pulse(t){
+ pauseHot();statusHot("Sam beszél…");
  document.body.classList.add('talking');clearTimeout(pulseTimer);
  pulseTimer=setTimeout(finish,Math.max(3500,t.length*86+900));
 }
@@ -1059,42 +1104,89 @@ try{
  fully.bind('ttsUtteranceError','finish();notice("Fully hanghiba");');
  }
 }catch(e){}
-function command(raw,requireHey){
+
+function command(raw,background=false){
  const norm=raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
- const key=norm.replace(/^(hey|hej|hei|he|heyh) (sam|szem|sem|szam|szemmy|s em) /,'');
- if(requireHey&&key===norm)return -1;
- const aliases=[['tavozas'],['erika','ercsi'],['balu'],['vendeg','vendegek'],['baratok','barataim'],['pc','pece','pe ce','szamitogep']];
+ const key=norm.replace(/^(?:(?:szia|szervusz|hello)(?: (?:sam|szem|sem|szam|s em))?|(?:hey|hej|hei|he|heyh) (?:sam|szem|sem|szam|szemmy|s em)) /,'');
+ // Háttérben önmagában egy név se indítson parancsot.
+ if(background && key===norm)return -1;
+ const aliases=[
+ ['tavozas','elmentunk','elmegyunk','indulunk'],
+ ['erika','ercsi','megjott erika','megjott ercsi','megjott az erika','hazajott erika'],
+ ['balu','megjottem','hazaertem','megjott balu'],
+ ['vendeg','vendegek','megjottek a vendegek','megerkeztek a vendegek','megjottek a vendegeink','vendegek jottek'],
+ ['baratok','barataim','megjottek a baratok','megerkeztek a baratok','megjottek a barataim','megjottek a barataink'],
+ ['pc','pece','pe ce','szamitogep','kapcsold be a szamitogepet','kapcsold be a gepet','ebreszd fel a szamitogepet']
+ ];
  return aliases.findIndex(group=>group.includes(key));
 }
-function pauseHot(){clearTimeout(retry);if(watch){const w=watch;watch=null;try{w.abort()}catch(e){}}}
-function off(t){enabled=false;pauseHot();hot.classList.remove('active');hot.textContent='◉　HEY SAM · KI';notice(t)}
+let state='',single=false,lastEnd=0;
+function statusHot(msg){
+ if(!enabled)return;
+ state=msg;clearTimeout(noteTimer);feedback.textContent=msg;
+}
+function pauseHot(){
+ clearTimeout(retry);
+ if(watch){const old=watch;watch=null;try{old.abort()}catch(e){}}
+}
+function off(msg){
+ enabled=false;pauseHot();state='';hot.classList.remove('active');
+ hot.textContent='◉　HANGVEZÉRLÉS · KI';notice(msg);
+}
 function resumeHot(){
  clearTimeout(retry);
- if(enabled)retry=setTimeout(startHot,850);
+ if(enabled&&!watch){statusHot('Mikrofon indítása…');retry=setTimeout(startHot,1000)}
 }
 function startHot(){
  if(!enabled||watch||document.hidden||samOverlay.classList.contains('open')||document.body.classList.contains('talking'))return;
  try{
- const w=watch=new SpeechRecognition();let since=Date.now();
- w.lang='hu-HU';w.continuous=true;w.interimResults=false;
+ const w=watch=new SpeechRecognition();
+ let since=Date.now(),heard=false,reason='Csend';
+ w.lang='hu-HU';w.continuous=!single;w.interimResults=false;
+ w.onstart=()=>{if(w===watch)statusHot(single?'Figyelek · rövid mód':'Figyelek…')};
  w.onresult=e=>{
  if(w!==watch)return;
- for(let j=e.resultIndex;j<e.results.length;j++){
- const i=command(e.results[j][0].transcript,true);
- if(i>=0){runAction(i);break}
+ for(let j=e.resultIndex||0;j<e.results.length;j++){
+ const result=e.results[j];
+ if(result.isFinal===false)continue;
+ const words=result[0].transcript.trim();
+ if(!words)continue;
+ heard=true;shortRuns=0;
+ const i=command(words,true);
+ if(i<0){notice('Ezt hallottam: '+words);continue}
+ pauseHot();runAction(i);
+ if(i===0||i===5){retry=setTimeout(startHot,1200)}
+ return;
  }
  };
- w.onerror=e=>{if(w===watch&&e.error!=='no-speech')off('Felismerési hiba · '+e.error)};
- w.onend=()=>{if(w!==watch)return;watch=null;shortRuns=Date.now()-since<1800?shortRuns+1:0;
- if(shortRuns>2)off('A folyamatos figyelés leállt.');else resumeHot()};
- w.start();
- }catch(e){off('A beszédfelismerés nem indult el.')}
+ w.onerror=e=>{
+ if(w!==watch)return;
+ if(e.error==='no-speech'){reason='Nem hallottam beszédet';return}
+ const errors={'not-allowed':'Nincs mikrofonengedély','audio-capture':'A mikrofon nem elérhető','network':'Hálózati hiba','service-not-allowed':'A felismerés le van tiltva'};
+ off('Leállt · '+(errors[e.error]||e.error));
+ };
+ w.onend=()=>{
+ if(watch!==w)return;
+ watch=null;
+ const now=Date.now();
+ if(heard||now-since>30000||since-lastEnd>30000)shortRuns=0;
+ if(!heard&&now-since<=30000)shortRuns++;
+ lastEnd=now;
+ if(shortRuns>=3)return off('A mikrofon háromszor leállt. Használd Sam kézi mikrofonját.');
+ if(!heard&&now-since<4000)single=true;
+ const delay=heard?1000:Math.min(8000,2000*Math.pow(2,Math.max(0,shortRuns-1)));
+ state='Újraindítás '+delay/1000+' mp múlva';
+ if(!heard)statusHot(reason+' · '+state);
+ retry=setTimeout(startHot,delay);
+ };
+ statusHot('Mikrofon indítása…');w.start();
+ }catch(e){off('Indítási hiba · '+e.name)}
 }
 hot.onclick=()=>{
  if(enabled)return off('Figyelés kikapcsolva.');
  if(!SpeechRecognition)return off('Itt nincs böngészős beszédfelismerés.');
  if(!confirm('Bekapcsolod a folyamatos mikrofonfigyelést? A beszédet a böngésző külső szolgáltatónak is továbbíthatja. Kikapcsolás ugyanitt.'))return;
- enabled=true;shortRuns=0;hot.textContent='◉　HEY SAM · BE';hot.classList.add('active');startHot();
+ enabled=true;shortRuns=0;single=false;lastEnd=0;hot.textContent='◉　HANGVEZÉRLÉS · BE';hot.classList.add('active');startHot();
 };
 document.addEventListener('visibilitychange',()=>document.hidden?pauseHot():resumeHot());
 
@@ -1102,7 +1194,7 @@ document.addEventListener('visibilitychange',()=>document.hidden?pauseHot():resu
 
 document.getElementById("sam-launcher").addEventListener("click", () => {
 wakeDashboard();
-pauseHot();samOverlay.classList.add("open");
+pauseHot();statusHot("Szünet · beszélgetés");samOverlay.classList.add("open");
 samInput.focus();
 });
 
