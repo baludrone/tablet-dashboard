@@ -971,7 +971,58 @@ refreshVoices
 );
 }
 
+// Csak a Worker válaszaiból játszunk le MP3-at. Nincs API-kulcs a kliensben.
+let samPlayer = null, samTurn = 0;
+function interruptSam(){
+  samTurn++;
+  if(samPlayer) samPlayer.stop();
+  try { if(window.fully && fully.stopTextToSpeech) fully.stopTextToSpeech(); } catch(e){}
+  try { if(window.speechSynthesis) window.speechSynthesis.cancel(); } catch(e){}
+  finish();
+}
+function playSamReply(answer, url, turn){
+  if(turn !== samTurn) return;
+  if(typeof url !== 'string' || !url.startsWith('data:audio/mpeg;base64,')){
+    speakSam(answer);
+    return;
+  }
+  let audio, timer, started=false;
+  const player={stop:()=>end(false)};
+  samPlayer=player;
+  function end(fallback){
+    if(samPlayer!==player) return;
+    samPlayer=null;
+    clearTimeout(timer);
+    if(audio){
+      audio.onplaying=audio.onended=audio.onerror=null;
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+    }
+    finish();
+    if(fallback && turn===samTurn) speakSam(answer);
+  }
+  try{
+    audio=new Audio();
+    samHint.textContent='SAM BESZÉL…';
+    pulse(answer);
+    clearTimeout(pulseTimer);
+    audio.onplaying=()=>{
+      started=true;
+      clearTimeout(timer);
+      timer=setTimeout(()=>end(false),120000);
+    };
+    audio.onended=()=>end(false);
+    audio.onerror=()=>end(!started);
+    timer=setTimeout(()=>end(true),8000);
+    audio.src=url;
+    const playing=audio.play();
+    if(playing && playing.catch) playing.catch(()=>end(!started));
+  }catch(e){end(true)}
+}
+
 function speakSam(text) {
+if(samPlayer) samPlayer.stop();
 pauseHot();
 
 const spokenText = String(text || "").trim();
@@ -1079,6 +1130,13 @@ labels.forEach((name,i)=>{
  b.onclick=()=>runAction(i);dock.insertBefore(b,document.getElementById('sam-launcher'));
 });
 function runAction(i){
+ if(i===6){
+   wakeDashboard();
+   const greeting="Szia, üdv újra itthon! Már kezdtem élvezni a csendet.";
+   notice("SAM · Üdv itthon!");
+   speakSam(greeting);
+   return greeting;
+ }
  wakeDashboard();
  if(i===5 && window.fully && typeof fully.broadcastIntent==='function'){
  try{fully.broadcastIntent('intent:#Intent;action=hu.samhome.WAKE_PC;end');
@@ -1093,6 +1151,7 @@ function pulse(t){
  pulseTimer=setTimeout(finish,Math.max(3500,t.length*86+900));
 }
 function finish(){
+ if(samPlayer) return;
  clearTimeout(pulseTimer);document.body.classList.remove('talking');
  if(samHint.textContent==='SAM BESZÉL…')samHint.textContent='SAM HOME SYSTEM · MAGYAR HANGVEZÉRLÉS';
  resumeHot();
@@ -1113,11 +1172,12 @@ function command(raw,background=false){
  const aliases=[
  ['tavozas','elmentunk','elmegyunk','indulunk'],
  ['erika','ercsi','megjott erika','megjott ercsi','megjott az erika','hazajott erika'],
- ['balu','megjottem','hazaertem','megjott balu'],
+ ['balu','megjott balu'],
  ['vendeg','vendegek','megjottek a vendegek','megerkeztek a vendegek','megjottek a vendegeink','vendegek jottek'],
  ['baratok','barataim','megjottek a baratok','megerkeztek a baratok','megjottek a barataim','megjottek a barataink'],
  ['pc','pece','pe ce','szamitogep','kapcsold be a szamitogepet','kapcsold be a gepet','ebreszd fel a szamitogepet']
  ];
+ if (key==="megjottem" || key==="hazaertem") return 6;
  return aliases.findIndex(group=>group.includes(key));
 }
 let state='',single=false,lastEnd=0;
@@ -1199,7 +1259,7 @@ samInput.focus();
 });
 
 function closeSam() {
-finish();
+interruptSam();
 
 samOverlay.classList.remove("open");
 
@@ -1369,6 +1429,7 @@ return;
 }
 
 try {
+interruptSam();
 recognition.start();
 } catch (error) {
 samHint.textContent =
@@ -1391,6 +1452,8 @@ const message = samInput.value.trim();
 if (!message || samSend.disabled) return;
 
 wakeDashboard();
+interruptSam();
+const turn = samTurn;
 stopListening();
 
 addSamMessage(message, "user");
@@ -1410,7 +1473,7 @@ method: "POST",
 headers: {
 "Content-Type": "application/json"
 },
-body: JSON.stringify({ message })
+body: JSON.stringify({ message, voice: true })
 });
 
 if (!response.ok) {
@@ -1427,7 +1490,7 @@ data.answer || "Most nem érkezett válasz.";
 
 waiting.textContent = answer;
 
-speakSam(answer);
+playSamReply(answer, data.audioUrl, turn);
 
 } catch (error) {
 
@@ -1438,7 +1501,7 @@ waiting.textContent =
 } finally {
 
 samSend.disabled = false;
-samInput.focus();
+if(samOverlay.classList.contains("open")) samInput.focus();
 samMessages.scrollTop = samMessages.scrollHeight;
 
 }
