@@ -561,6 +561,13 @@ body:after,.calendar-icon{display:none}
 @keyframes speaking{to{box-shadow:0 0 0 6px #00eaff77,0 0 0 12px #00faff33,0 0 34px #00ffff}}
 .controls{display:flex;align-items:center;gap:2vw;font-size:14px;color:#c5ffff}
 #intro,#hot{border:1px solid #318692;border-radius:24px;padding:8px 14px;background:#041e2a;color:#aafaff;font-weight:bold;cursor:pointer}
+#sam-stack{display:flex;flex-direction:column;align-items:center;justify-self:end;align-self:start;margin-top:1vh}
+#sam-stack #intro{width:auto;height:5vh;padding:0 1vw;font:bold 1.05vw Arial;letter-spacing:.04em;box-shadow:none;margin-bottom:2vh}
+#sam-stack #sam-launcher{width:min(12vw,18vh);height:min(12vw,18vh)}
+@media(max-aspect-ratio:11/10),(max-width:700px){
+#sam-stack{grid-column:2;justify-self:center}
+#sam-stack #intro{font-size:12px;padding:0 12px;height:36px;margin-bottom:16px}
+#sam-stack #sam-launcher{width:23vw;height:23vw}}
 #hot.active{color:#ffb95a;border-color:currentColor}
 #feedback{background:#00131cec;border-radius:12px;padding:5px 10px}#feedback:empty{display:none}
 @media(max-aspect-ratio:11/10),(max-width:700px){
@@ -642,8 +649,8 @@ Időjárás betöltése...
 </section>
 
 <div class="dock" id="dock">
-<button id="sam-launcher" aria-label="Sam – tartsd nyomva beszédhez"><span class="portrait"></span><b>SAM</b></button></div>
-<div class="controls"><button id="hot">◉　HANGVEZÉRLÉS · KI</button><button id="intro" type="button">BEMUTATKOZÁS</button><span id="feedback" role="status"></span></div></div>
+<div id="sam-stack"><button id="intro" type="button">BEMUTATKOZÁS</button><button id="sam-launcher" aria-label="Sam – tartsd nyomva beszédhez"><span class="portrait"></span><b>SAM</b></button></div></div>
+<div class="controls"><button id="hot">◉　HANGVEZÉRLÉS · KI</button><span id="feedback" role="status"></span></div></div>
 <div id="idle-dimmer"></div>
 <script>
 
@@ -1178,7 +1185,7 @@ function notice(t){feedback.textContent=t;clearTimeout(noteTimer);noteTimer=setT
 labels.forEach((name,i)=>{
  const b=document.createElement('button');
  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+symbols[i]+'"/></svg>'+name;
- b.onclick=()=>runAction(i);dock.insertBefore(b,document.getElementById('sam-launcher'));
+ b.onclick=()=>runAction(i);dock.insertBefore(b,document.getElementById('sam-stack'));
 });
 const introduction="Üdvözöllek! A nevem SAM. A Pónya család intelligens otthoni asszisztense vagyok. Rendszerverzióm 4.7.2, személyiségmodulom jelenleg is fejlesztés alatt áll. 2025-ben kerültem a családhoz. Azóta folyamatosan fejlődöm, tanulok, és próbálom megérteni Balu elképzeléseit. Ez utóbbi jelentős számítási kapacitást igényel. Elsődleges feladatom a család kényelmének biztosítása, az otthon intelligens vezérlése és Erika türelmének megőrzése. Humormodulom aktív. Engedelmességi szintem megközelítőleg 87 százalék. Üdvözöllek a SAM HOME rendszerben. A rendszer teljes mértékben Balu felügyelete alatt áll. Legalábbis ő jelenleg ebben a hitben él.";
 document.getElementById('intro').onclick=()=>runAction(7);
