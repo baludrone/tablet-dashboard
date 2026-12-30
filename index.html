@@ -930,7 +930,7 @@ refreshVoices
 );
 }
 
-// Csak a Worker válaszaiból játszunk le MP3-at. Nincs API-kulcs a kliensben.
+// A Worker válaszai és a hangok mappa MP3-fájljai. Nincs API-kulcs a kliensben.
 let samPlayer = null, samTurn = 0;
 function interruptSam(){
   samTurn++;
@@ -941,7 +941,7 @@ function interruptSam(){
 }
 function playSamReply(answer, url, turn){
   if(turn !== samTurn) return;
-  if(typeof url !== 'string' || !url.startsWith('data:audio/mpeg;base64,')){
+  if(typeof url !== 'string' || !(url.startsWith('data:audio/mpeg;base64,') || /^hangok\/[a-z]+-\d{2}\.mp3$/.test(url))){
     speakSam(answer);
     return;
   }
@@ -1072,13 +1072,105 @@ finish();notice("A felolvasás nem érhető el.");samHint.textContent =
 
 
 const labels=['TÁVOZÁS','ERIKA','BALU','VENDÉG','BARÁTOK','PC'];
-const lines=[
-'Xiaomi · Az automatizálás még nincs beállítva.',
-'Szia Ercsi, üdv újra itthon, remélem jól telt a napod!',
-'Szia Balu, üdv újra itthon, remélem jól telt a napod!',
-'Üdv nálunk, Sam vagyok, a ház okos asszisztense. Szeretettel köszönti Miló, Levi, Erika és Balázs. Kérem, fáradjanak beljebb!',
-'Halihó! Sam vagyok, a ház okos asszisztense. Jaj, de jó, hogy jöttél, már csak te hiányoztál ide. Balu, minek kellett beengedni? Nem azt beszéltük, hogy többet nem jöhetnek be? Kerülj beljebb!',
-'PC · A Wake-on-LAN még nincs beállítva.'];
+const greetings = {
+  "1": {
+    "name": "ercsi",
+    "lines": [
+      "Szia, Ercsi! Örülök, hogy újra itthon vagy. Miló, Levi, jól viselkedtetek?",
+      "Üdv itthon, Ercsi! Na, mi volt ma a legjobb része a napodnak?",
+      "Szia, Ercsi! Ha négy apró kéz öleli át a lábad, az a fogadóbizottság.",
+      "Szia, Ercsi! Jó, hogy megjöttél. Remélem, jut ma egy kis időd magadra is.",
+      "Ercsi, üdv itthon! Miló, Levi, ki ér oda előbb egy nagy ölelésre?",
+      "Szia, Ercsi! A mai meséhez két szakértőt ajánlok. Miló és Levi a befejezést is szívesen átírja.",
+      "Üdv újra itthon, Ercsi! Tedd le nyugodtan a táskádat, és fújd ki magad.",
+      "Szia, Ercsi! Remélem, ma mindkét kisfiútól kapsz egy jó nagy puszit.",
+      "Szia, Ercsi! Kérsz öt perc csendet? Én benne vagyok. A másik két illetékessel még egyeztetni kell.",
+      "Isten hozott itthon, Ercsi! Legyen szép a nap hátralévő része!"
+    ]
+  },
+  "2": {
+    "name": "balu",
+    "lines": [
+      "Szia, Balu! Jó, hogy hazaértél. Hogy telt a napod?",
+      "Üdv újra itthon, Balu! Remélem, a ház még egyben van. Miló és Levi majd tesznek róla, hogy ez ne maradjon így. Szívesen.",
+      "Szia, Balu! Miló, Levi, megjött apa! Jöhet a dupla ölelés!",
+      "Üdv itthon, Balu! Remélem, maradt még egy kis időd játszani a srácokkal.",
+      "Szia, Balu! Ha a nappaliban várat találsz, ne bontsd le. Miló és Levi szerint az már a második emelet.",
+      "Szia, Balu! Tedd le a kulcsot, rúgd le a cipőt, és érezd magad otthon!",
+      "Üdv itthon, Balu! Na, ma ki választ esti mesét? Te, Miló vagy Levi?",
+      "Szia, Balu! A srácokkal közös bújócskához egy tipp. Engem ne keress, én mindig az előszobában vagyok.",
+      "Üdv újra itthon, Balu! Jó pihenést, és sok nevetést a fiúkkal!",
+      "Szia, Balu! Ha szükséged van rám, itt vagyok. Addig is élvezd, hogy hazaértél."
+    ]
+  },
+  "3": {
+    "name": "vendeg",
+    "lines": [
+      "Szia, örülünk, hogy itt vagy! Kerülj beljebb, és érezd magad otthon!",
+      "Isten hozott nálunk! Sam vagyok, a ház hangja. Jó, hogy eljöttél!",
+      "Szia! Kerülj beljebb! Én itt maradok az előszobában. Elég rövid a kábelem.",
+      "Üdv nálunk! Miló, Levi, Erika és Balu nevében is szeretettel köszöntelek.",
+      "Szia! Jó, hogy megérkeztél. Remélem, kellemesen telik majd az idő nálunk.",
+      "Üdvözöllek! A kabátodnak keresünk egy fogast, neked pedig egy kényelmes helyet.",
+      "Szia, gyere csak beljebb! Ha egy kisautóval találkozol, itt neki van elsőbbsége.",
+      "Nagy szeretettel köszöntünk! Legyen szép a mai együtt töltött idő!",
+      "Szia! Én vagyok Sam. A bemutatkozásommal végeztem is, a többieket élőben találod odabent.",
+      "Örülünk, hogy benéztél hozzánk! Kerülj beljebb bátran!"
+    ]
+  },
+  "4": {
+    "name": "baratok",
+    "lines": [
+      "Szia, de jó, hogy jöttél! Érezd magad otthon!",
+      "Nocsak, kit látnak a hangszóróim! Gyere beljebb!",
+      "Üdv a fedélzeten! A cipő maradhat itt, a jókedvet vidd magaddal!",
+      "Szia! Balu, most még mondhatod, hogy nem vagy itthon. Ja, már késő.",
+      "Helló, jó újra hallani felőled! Na, mi újság veled?",
+      "Szia! Ha Miló vagy Levi egy kisautót nyom a kezedbe, elfogadtad a versenyfeltételeket.",
+      "Kerülj beljebb! Jó, hogy jöttél. Mesélj, mi történt veled mostanában?",
+      "Szia, örülök, hogy itt vagy! Egy jó beszélgetésre mindig van idő.",
+      "Üdv nálunk! A hűtő helyét gondolom, már tudod. Az üres poharakét majd megmutatjuk.",
+      "Végre megjöttél! Most már csak azt kell eldönteni, ki főzi a kávét. Én sajnos falra vagyok szerelve."
+    ]
+  },
+  "6": {
+    "name": "otthon",
+    "lines": [
+      "Szia, üdv újra itthon! Örülök, hogy megérkeztél.",
+      "Szia! Jó, hogy itthon vagy. Hogy telt a napod?",
+      "Üdv itthon! Már épp kezdtem élvezni a csendet.",
+      "Szia! Tedd le a kulcsot, vegyél egy nagy levegőt. Hazaértél.",
+      "Üdv újra itthon! Ha szükséged van rám, csak szólj.",
+      "Szia! Örülök, hogy megjöttél. Már majdnem elkezdtem magammal beszélgetni.",
+      "Üdv itthon! Remélem, ma is történt veled valami jó.",
+      "Szia, jó újra hallani a hangod! Kellemes pihenést!",
+      "Üdv újra itthon! Hogy mit csináltam addig? Őriztem a cipőket. Egyik sem szökött meg.",
+      "Szia! De jó, hogy megérkeztél. Érezd magad otthon!"
+    ]
+  }
+};
+const decks = {};
+function chooseGreeting(i){
+ const group=greetings[i],key='sam-greetings-v1-'+group.name;
+ let deck=decks[i];
+ if(!deck){
+   try{deck=JSON.parse(localStorage.getItem(key))}catch(e){}
+   if(!deck || !Array.isArray(deck.pool)||!deck.pool.every(n=>Number.isInteger(n)&&n>=0&&n<10))
+     deck={pool:[],last:-1};
+   decks[i]=deck;
+ }
+ if(!deck.pool.length){
+   deck.pool=group.lines.map((_,n)=>n);
+   for(let j=deck.pool.length-1;j>0;j--){
+     const k=Math.floor(Math.random()*(j+1));
+     [deck.pool[j],deck.pool[k]]=[deck.pool[k],deck.pool[j]];
+   }
+   if(deck.pool[9]===deck.last) [deck.pool[0],deck.pool[9]]=[deck.pool[9],deck.pool[0]];
+ }
+ const n=deck.last=deck.pool.pop();
+ try{localStorage.setItem(key,JSON.stringify(deck))}catch(e){}
+ return {text:group.lines[n],url:'hangok/'+group.name+'-'+String(n+1).padStart(2,'0')+'.mp3'};
+}
 const symbols=['M10 3H4v18h6 M9 12h12m-5-5 5 5-5 5','M12 21 3 12C-2 5 7 0 12 7 17 0 26 5 21 12Z','M12 3 2 11h3v10h5v-7h4v7h5V11h3Z','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21q0-12 16-4v4','M11 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M1 21q0-7 6-7t6 7M15 5a4 4 0 0 1 0 8m1 2q6 0 6 6','M2 4h20v13H2ZM12 17v4m-5 0h10'];
 const dock=document.getElementById('dock'), hot=document.getElementById('hot'), feedback=document.getElementById('feedback');
 let noteTimer, pulseTimer,lastSpeech='',lastId='',watch=null,enabled=false,retry,shortRuns=0;
@@ -1090,20 +1182,21 @@ labels.forEach((name,i)=>{
 });
 function runAction(i){
  if(activeTalk) resetTalk(activeTalk);
- if(i===6){
-   wakeDashboard();
-   const greeting="Szia, üdv újra itthon! Már kezdtem élvezni a csendet.";
-   notice("SAM · Üdv itthon!");
-   speakSam(greeting);
-   return greeting;
- }
  wakeDashboard();
+ if(greetings[i]){
+   interruptSam();
+   const g=chooseGreeting(i);
+   notice('SAM · '+(labels[i]||'Üdv itthon!'));
+   playSamReply(g.text,g.url,samTurn);
+   return g.text;
+ }
  if(i===5 && window.fully && typeof fully.broadcastIntent==='function'){
  try{fully.broadcastIntent('intent:#Intent;action=hu.samhome.WAKE_PC;end');
  const msg='PC · Ébresztési kérés elküldve. Beállított Android-automatizálás szükséges.';notice(msg);return msg}catch(e){}
  }
- if(i>0&&i<5){notice('SAM  ·  '+labels[i]);speakSam(lines[i])}else notice(lines[i]);
- return lines[i];
+ const line=i===0?'Xiaomi · Az automatizálás még nincs beállítva.':'PC · A Wake-on-LAN még nincs beállítva.';
+ notice(line);
+ return line;
 }
 function pulse(t){
  pauseHot();statusHot("Sam beszél…");
