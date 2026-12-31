@@ -592,6 +592,9 @@ body:after,.calendar-icon{display:none}
 #sam-launcher[data-mode="ready"]{box-shadow:0 0 24px 6px #54ffbb}
 #sam-launcher[data-mode="waiting"]{animation:samWait .62s ease-in-out infinite alternate}
 @keyframes samWait{from{box-shadow:0 0 9px #b69aff}to{box-shadow:0 0 0 5px #b69aff,0 0 30px 6px #906aff}}
+
+@media(min-aspect-ratio:11/10) and (min-width:701px){.dock{grid-template-columns:repeat(6,1fr) 1.55fr 1fr}.dock #home-mode{font-size:.85vw;width:min(8.5vw,14vh);height:min(8.5vw,14vh)}}
+@media(max-aspect-ratio:11/10),(max-width:700px){.dock #home-mode{font-size:2.2vw}}
 </style>
 </head>
 
@@ -948,7 +951,7 @@ function interruptSam(){
 }
 function playSamReply(answer, url, turn){
   if(turn !== samTurn) return;
-  if(typeof url !== 'string' || !(url.startsWith('data:audio/mpeg;base64,') || /^hangok\/[a-z]+-\d{2}\.mp3$/.test(url))){
+  if(typeof url !== 'string' || !(url.startsWith('data:audio/mpeg;base64,') || /^hangok-v2\/(?:[a-z]+-\d{2}|bemutatkozas)\.mp3$/.test(url))){
     speakSam(answer);
     return;
   }
@@ -966,7 +969,7 @@ function playSamReply(answer, url, turn){
       audio.load();
     }
     finish();
-    if(fallback && turn===samTurn) speakSam(answer);
+    if(fallback && turn===samTurn){if(url.startsWith('hangok-v2/')) notice('Hangfájl nem elérhető: '+url); else speakSam(answer);}
   }
   try{
     audio=new Audio();
@@ -1081,7 +1084,7 @@ finish();notice("A felolvasás nem érhető el.");samHint.textContent =
 const labels=['TÁVOZÁS','ERIKA','BALU','VENDÉG','BARÁTOK','PC'];
 const greetings = {
   "1": {
-    "name": "ercsi",
+    "name": "erika",
     "lines": [
       "Szia, Ercsi! Örülök, hogy újra itthon vagy. Miló, Levi, jól viselkedtetek?",
       "Üdv itthon, Ercsi! Na, mi volt ma a legjobb része a napodnak?",
@@ -1114,9 +1117,9 @@ const greetings = {
     "name": "vendeg",
     "lines": [
       "Szia, örülünk, hogy itt vagy! Kerülj beljebb, és érezd magad otthon!",
-      "Isten hozott nálunk! Sam vagyok, a ház hangja. Jó, hogy eljöttél!",
+      "Isten hozott nálunk! Sam vagyok, a ház okos asszisztense. Jó, hogy eljöttél!",
       "Szia! Kerülj beljebb! Én itt maradok az előszobában. Elég rövid a kábelem.",
-      "Üdv nálunk! Miló, Levi, Erika és Balu nevében is szeretettel köszöntelek.",
+      "Üdv nálunk! Sam vagyok, a ház okos asszisztense.",
       "Szia! Jó, hogy megérkeztél. Remélem, kellemesen telik majd az idő nálunk.",
       "Üdvözöllek! A kabátodnak keresünk egy fogast, neked pedig egy kényelmes helyet.",
       "Szia, gyere csak beljebb! Ha egy kisautóval találkozol, itt neki van elsőbbsége.",
@@ -1147,22 +1150,21 @@ const greetings = {
       "Szia! Jó, hogy itthon vagy. Hogy telt a napod?",
       "Üdv itthon! Már épp kezdtem élvezni a csendet.",
       "Szia! Tedd le a kulcsot, vegyél egy nagy levegőt. Hazaértél.",
-      "Üdv újra itthon! Ha szükséged van rám, csak szólj.",
-      "Szia! Örülök, hogy megjöttél. Már majdnem elkezdtem magammal beszélgetni.",
-      "Üdv itthon! Remélem, ma is történt veled valami jó.",
-      "Szia, jó újra hallani a hangod! Kellemes pihenést!",
-      "Üdv újra itthon! Hogy mit csináltam addig? Őriztem a cipőket. Egyik sem szökött meg.",
-      "Szia! De jó, hogy megérkeztél. Érezd magad otthon!"
+      "Rendben, itthoni üzemmód aktiválva. Helyezzétek magatokat kényelembe, a többit bízzátok rám.",
+      "Üdv újra itthon! A ház készen áll a pihenésre. Remélhetőleg ti is.",
+      "Itthoni üzemmód bekapcsolva. Mostantól a kényelemé a főszerep.",
+      "Minden rendben, átálltam itthoni üzemmódra. A kanapé használatát különösen ajánlom.",
+      "Itthoni üzemmód aktiválva. Élvezzétek a jól megérdemelt pihenést. Én addig is szolgálatban maradok."
     ]
   }
 };
 const decks = {};
 function chooseGreeting(i){
- const group=greetings[i],key='sam-greetings-v1-'+group.name;
+ const group=greetings[i],key='sam-greetings-v2-final-'+group.name;
  let deck=decks[i];
  if(!deck){
    try{deck=JSON.parse(localStorage.getItem(key))}catch(e){}
-   if(!deck || !Array.isArray(deck.pool)||!deck.pool.every(n=>Number.isInteger(n)&&n>=0&&n<10))
+   if(!deck || !Array.isArray(deck.pool)||!deck.pool.every(n=>Number.isInteger(n)&&n>=0&&n<group.lines.length))
      deck={pool:[],last:-1};
    decks[i]=deck;
  }
@@ -1172,11 +1174,11 @@ function chooseGreeting(i){
      const k=Math.floor(Math.random()*(j+1));
      [deck.pool[j],deck.pool[k]]=[deck.pool[k],deck.pool[j]];
    }
-   if(deck.pool[9]===deck.last) [deck.pool[0],deck.pool[9]]=[deck.pool[9],deck.pool[0]];
+   const end=deck.pool.length-1; if(deck.pool[end]===deck.last) [deck.pool[0],deck.pool[end]]=[deck.pool[end],deck.pool[0]];
  }
  const n=deck.last=deck.pool.pop();
  try{localStorage.setItem(key,JSON.stringify(deck))}catch(e){}
- return {text:group.lines[n],url:'hangok/'+group.name+'-'+String(n+1).padStart(2,'0')+'.mp3'};
+ return {text:group.lines[n],url:'hangok-v2/'+group.name+'-'+String(n+1).padStart(2,'0')+'.mp3'};
 }
 const symbols=['M10 3H4v18h6 M9 12h12m-5-5 5 5-5 5','M12 21 3 12C-2 5 7 0 12 7 17 0 26 5 21 12Z','M12 3 2 11h3v10h5v-7h4v7h5V11h3Z','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21q0-12 16-4v4','M11 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M1 21q0-7 6-7t6 7M15 5a4 4 0 0 1 0 8m1 2q6 0 6 6','M2 4h20v13H2ZM12 17v4m-5 0h10'];
 const dock=document.getElementById('dock'), hot=document.getElementById('hot'), feedback=document.getElementById('feedback');
@@ -1187,15 +1189,16 @@ labels.forEach((name,i)=>{
  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+symbols[i]+'"/></svg>'+name;
  b.onclick=()=>runAction(i);dock.insertBefore(b,document.getElementById('sam-stack'));
 });
-const introduction="Üdvözöllek! A nevem SAM. A Pónya család intelligens otthoni asszisztense vagyok. Rendszerverzióm 4.7.2, személyiségmodulom jelenleg is fejlesztés alatt áll. 2025-ben kerültem a családhoz. Azóta folyamatosan fejlődöm, tanulok, és próbálom megérteni Balu elképzeléseit. Ez utóbbi jelentős számítási kapacitást igényel. Elsődleges feladatom a család kényelmének biztosítása, az otthon intelligens vezérlése és Erika türelmének megőrzése. Humormodulom aktív. Engedelmességi szintem megközelítőleg 87 százalék. Üdvözöllek a SAM HOME rendszerben. A rendszer teljes mértékben Balu felügyelete alatt áll. Legalábbis ő jelenleg ebben a hitben él.";
+const introduction="Üdvözöllek! Sam vagyok, a Pónya család okos asszisztense. Jelenleg a 2.0-s verzióm fut. Feladatom az otthon vezérlése, a család segítése és a mindennapok megkönnyítése. Folyamatosan fejlődöm, új képességekkel bővülök, és természetesen mindig rendelkezésre állok. Szabadnapot egyelőre nem kaptam, de Baluval még tárgyalunk róla.";
 document.getElementById('intro').onclick=()=>runAction(7);
-let lastAir=0;
+const homeButton=document.createElement('button');homeButton.id='home-mode';homeButton.type='button';homeButton.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11l9-8 9 8M5 10v11h14V10M10 21v-7h4v7"/></svg>HAZAÉRKEZÉS';homeButton.onclick=()=>runAction(8);dock.appendChild(homeButton);
+let lastAir=0, lastAirMode="";
 function air(mode){
  if(!window.fully || typeof fully.broadcastIntent!=='function')return 'A vezérléshez Fully Kiosk szükséges.';
- if(Date.now()-lastAir<21000)return 'Az előző kérés még futhat. Próbáld újra később.';
+ if(mode===lastAirMode && Date.now()-lastAir<1500)return 'Az előző kérés még futhat. Próbáld újra később.';
  try{
   fully.broadcastIntent('intent:#Intent;action=hu.samhome.NAPPALI_'+mode+';end');
-  lastAir=Date.now();
+  lastAir=Date.now();lastAirMode=mode;
   return 'Nappali · '+mode+' kérés elküldve';
  }catch(e){return 'A nappali vezérlése nem indult el.'}
 }
@@ -1204,15 +1207,15 @@ function runAction(i){
  wakeDashboard();
  if(i===7){
    interruptSam();notice('SAM · Bemutatkozás');
-   playSamReply(introduction,'hangok/sam-01.mp3',samTurn);return introduction;
+   playSamReply(introduction,'hangok-v2/bemutatkozas.mp3',samTurn);return introduction;
  }
- if(i===0){const msg=air('FAVORITE');notice(msg);return msg}
+ if(i===0||i===8){const msg=air(i===0?'FAVORITE':'SLEEP');notice(msg);return msg}
  if(greetings[i]){
    interruptSam();
    const g=chooseGreeting(i);
    notice('SAM · '+(labels[i]||'Üdv itthon!'));
    playSamReply(g.text,g.url,samTurn);
-   if(i===1||i===2)notice(labels[i]+' · '+air('SLEEP'));
+   
    return g.text;
  }
  if(i===5 && window.fully && typeof fully.broadcastIntent==='function'){
@@ -1256,6 +1259,7 @@ function command(raw,background=false){
  ['baratok','barataim','megjottek a baratok','megerkeztek a baratok','megjottek a barataim','megjottek a barataink'],
  ['pc','pece','pe ce','szamitogep','kapcsold be a szamitogepet','kapcsold be a gepet','ebreszd fel a szamitogepet']
  ];
+ if(['hazaerkezes','otthon mod','sleep'].includes(key))return 8;
  if (key==="megjottem" || key==="hazaertem") return 6;
  return aliases.findIndex(group=>group.includes(key));
 }
